@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 500" width="1080" height="500" role="img" aria-labelledby="t d">
+<title id="t">SOCLAB Windows event collection</title>
+<desc id="d">The domain controller and Windows 11 workstation send Windows events through Universal Forwarders on VMnet1 to Splunk Enterprise on the host at TCP port 9999.</desc>
+<defs>
+<marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path fill="#54e7c0" d="M0 0 8 4 0 8Z"/></marker>
+<style>text{font:18px Arial,sans-serif;fill:#c6d8ea}.label{font:bold 15px monospace;letter-spacing:1.3px;fill:#54e7c0}.title{font:bold 26px Arial,sans-serif;fill:#fff}.mono{font:18px monospace;fill:#a2cdff}</style></defs>
+<rect width="1080" height="500" rx="20" fill="#081728"/>
+<text x="36" y="43" class="label">SOCLAB.TEST   /   EVENT COLLECTION</text>
+<text x="1044" y="43" text-anchor="end">VMnet1   ·   Host-only   ·   192.168.87.0/24</text>
+<g fill="#112941" stroke="#315271"><rect x="34" y="74" width="425" height="174" rx="12"/><rect x="34" y="273" width="425" height="174" rx="12"/><rect x="680" y="74" width="365" height="373" rx="12"/></g>
+<text x="57" y="105" class="label">01   DOMAIN CONTROLLER</text>
+<text x="57" y="140" class="title">SOC-DC01</text><text x="57" y="169" class="mono">192.168.87.128</text>
+<text x="57" y="199">Windows Server 2022  ·  AD DS and DNS</text><text x="57" y="228">Universal Forwarder  /  5 channels</text>
+<text x="57" y="305" class="label">02   DOMAIN WORKSTATION</text>
+<text x="57" y="340" class="title">Windows-Client01</text><text x="57" y="369" class="mono">192.168.87.129</text>
+<text x="57" y="399">Windows 11  ·  Domain joined</text><text x="57" y="428">Universal Forwarder  /  3 channels</text>
+<path d="M459 161 H510 Q530 161 530 181 V340 Q530 360 510 360 H459 M530 261 H675" fill="none" stroke="#54e7c0" stroke-width="3" marker-end="url(#arrow)"/>
+<circle cx="530" cy="261" r="6" fill="#54e7c0"/><text x="546" y="244" class="label">TCP 9999</text>
+<text x="705" y="107" class="label">03   WINDOWS HOST</text>
+<text x="705" y="145" class="title">Splunk Enterprise</text><text x="705" y="177" class="mono">192.168.87.1</text>
+<rect x="705" y="215" width="314" height="89" rx="9" fill="#0b3e43"/>
+<text x="725" y="246" class="label">EVENT INDEX</text><text x="725" y="283" class="title">soc_lab</text>
+<text x="705" y="346">11 panels across 2 tabs</text>
+<text x="705" y="378">3 scheduled alert searches</text>
+<text x="705" y="410" class="mono">localhost:8000</text>
+<text x="36" y="480">Clock source chain   /   time.windows.com   →   Host   →   Domain controller   →   Workstation</text>
+</svg>
