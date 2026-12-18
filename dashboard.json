@@ -1,0 +1,523 @@
+{
+  "title": "AD Security Monitoring Dashboard",
+  "description": "Centralized Active Directory and Windows security monitoring dashboard for authentication analysis, brute-force detection, privileged group changes, process activity and log source health.",
+  "inputs": {
+    "input_time": {
+      "type": "input.timerange",
+      "title": "Time range",
+      "options": {
+        "token": "global_time",
+        "defaultValue": "-24h,now"
+      }
+    },
+    "input_host": {
+      "type": "input.dropdown",
+      "title": "Recording host",
+      "options": {
+        "token": "machine",
+        "defaultValue": "*",
+        "items": [
+          {
+            "label": "Both hosts",
+            "value": "*"
+          },
+          {
+            "label": "SOC-DC01",
+            "value": "WIN-2FA6B2O0J3R"
+          },
+          {
+            "label": "Windows-Client01",
+            "value": "windows11client"
+          }
+        ]
+      }
+    },
+    "input_user": {
+      "type": "input.text",
+      "title": "Logon account (* for all)",
+      "options": {
+        "token": "account",
+        "defaultValue": "*"
+      }
+    }
+  },
+  "visualizations": {
+    "viz_success": {
+      "type": "splunk.singlevalue",
+      "title": "Successful logons",
+      "description": "4624  /  All logon types",
+      "options": {
+        "backgroundColor": "#14263B",
+        "majorColor": "#4DE0BB"
+      },
+      "dataSources": {
+        "primary": "ds_success"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.linkToSearch",
+          "options": {
+            "type": "auto",
+            "newTab": true
+          }
+        }
+      ]
+    },
+    "viz_failed": {
+      "type": "splunk.singlevalue",
+      "title": "Failed logons",
+      "description": "4625  /  All logon types",
+      "options": {
+        "backgroundColor": "#14263B",
+        "majorColor": "#FF9877"
+      },
+      "dataSources": {
+        "primary": "ds_failed"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.linkToSearch",
+          "options": {
+            "type": "auto",
+            "newTab": true
+          }
+        }
+      ]
+    },
+    "viz_accounts": {
+      "type": "splunk.singlevalue",
+      "title": "Accounts with failures",
+      "description": "Distinct names recorded",
+      "options": {
+        "backgroundColor": "#14263B",
+        "majorColor": "#F9CF69"
+      },
+      "dataSources": {
+        "primary": "ds_accounts"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.linkToSearch",
+          "options": {
+            "type": "auto",
+            "newTab": true
+          }
+        }
+      ]
+    },
+    "viz_rdp": {
+      "type": "splunk.singlevalue",
+      "title": "Remote interactive logons",
+      "description": "4624  /  Logon type 10",
+      "options": {
+        "backgroundColor": "#14263B",
+        "majorColor": "#85BEFF"
+      },
+      "dataSources": {
+        "primary": "ds_rdp"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.linkToSearch",
+          "options": {
+            "type": "auto",
+            "newTab": true
+          }
+        }
+      ]
+    },
+    "viz_trend": {
+      "type": "splunk.line",
+      "title": "Logon activity",
+      "description": "Successful and failed events over time",
+      "options": {
+        "backgroundColor": "#14263B",
+        "seriesColors": [
+          "#4DE0BB",
+          "#FF876D"
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_trend"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.linkToSearch",
+          "options": {
+            "type": "auto",
+            "newTab": true
+          }
+        }
+      ]
+    },
+    "viz_top": {
+      "type": "splunk.bar",
+      "title": "Most failed logons",
+      "description": "Top 8 accounts - email addresses grouped",
+      "options": {
+        "backgroundColor": "#14263B",
+        "seriesColors": [
+          "#FF9877"
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_top"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.linkToSearch",
+          "options": {
+            "type": "auto",
+            "newTab": true
+          }
+        }
+      ]
+    },
+    "viz_burst": {
+      "type": "splunk.table",
+      "title": "Repeated failures",
+      "description": "5+ failures in 5 minutes per host, account and source IP - highest count in range",
+      "options": {
+        "backgroundColor": "#14263B"
+      },
+      "dataSources": {
+        "primary": "ds_burst"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.linkToSearch",
+          "options": {
+            "type": "auto",
+            "newTab": true
+          }
+        }
+      ]
+    },
+    "viz_details": {
+      "type": "splunk.table",
+      "title": "Failed logon details",
+      "description": "Latest 100 events - click to open the search",
+      "options": {
+        "backgroundColor": "#14263B"
+      },
+      "dataSources": {
+        "primary": "ds_details"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.linkToSearch",
+          "options": {
+            "type": "auto",
+            "newTab": true
+          }
+        }
+      ]
+    },
+    "viz_groups": {
+      "type": "splunk.table",
+      "title": "Privileged group additions",
+      "description": "Host and time filters only - review authorization for each change",
+      "options": {
+        "backgroundColor": "#14263B"
+      },
+      "dataSources": {
+        "primary": "ds_groups"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.linkToSearch",
+          "options": {
+            "type": "auto",
+            "newTab": true
+          }
+        }
+      ]
+    },
+    "viz_process": {
+      "type": "splunk.table",
+      "title": "Shell and utility launches",
+      "description": "Host and time filters only - review command lines privately in Search",
+      "options": {
+        "backgroundColor": "#14263B"
+      },
+      "dataSources": {
+        "primary": "ds_process"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.linkToSearch",
+          "options": {
+            "type": "auto",
+            "newTab": true
+          }
+        }
+      ]
+    },
+    "viz_health": {
+      "type": "splunk.table",
+      "title": "Log source activity",
+      "description": "Selected host and time range - compare event time with arrival time. Quiet channels can have no recent events.",
+      "options": {
+        "backgroundColor": "#14263B"
+      },
+      "dataSources": {
+        "primary": "ds_health"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.linkToSearch",
+          "options": {
+            "type": "auto",
+            "newTab": true
+          }
+        }
+      ]
+    }
+  },
+  "dataSources": {
+    "ds_success": {
+      "type": "ds.search",
+      "name": "Successful logons",
+      "options": {
+        "query": "index=soc_lab host=$machine|s$ source=\"WinEventLog:Security\" EventCode IN (4624,4625)\n| eval Account=coalesce(mvindex(Account_Name,-1),\"Unknown\"), IP=coalesce(Source_Network_Address,\"-\")\n| search Account=$account|s$\n| stats count(eval(EventCode=4624)) AS Total"
+      }
+    },
+    "ds_failed": {
+      "type": "ds.search",
+      "name": "Failed logons",
+      "options": {
+        "query": "index=soc_lab host=$machine|s$ source=\"WinEventLog:Security\" EventCode IN (4624,4625)\n| eval Account=coalesce(mvindex(Account_Name,-1),\"Unknown\"), IP=coalesce(Source_Network_Address,\"-\")\n| search Account=$account|s$\n| stats count(eval(EventCode=4625)) AS Total"
+      }
+    },
+    "ds_accounts": {
+      "type": "ds.search",
+      "name": "Accounts with failures",
+      "options": {
+        "query": "index=soc_lab host=$machine|s$ source=\"WinEventLog:Security\" EventCode IN (4624,4625)\n| eval Account=coalesce(mvindex(Account_Name,-1),\"Unknown\"), IP=coalesce(Source_Network_Address,\"-\")\n| search Account=$account|s$\n| stats dc(eval(if(EventCode=4625 AND Account!=\"-\" AND Account!=\"Unknown\",Account,null()))) AS Total"
+      }
+    },
+    "ds_rdp": {
+      "type": "ds.search",
+      "name": "Remote interactive logons",
+      "options": {
+        "query": "index=soc_lab host=$machine|s$ source=\"WinEventLog:Security\" EventCode IN (4624,4625)\n| eval Account=coalesce(mvindex(Account_Name,-1),\"Unknown\"), IP=coalesce(Source_Network_Address,\"-\")\n| search Account=$account|s$\n| stats count(eval(EventCode=4624 AND Logon_Type=10)) AS Total"
+      }
+    },
+    "ds_trend": {
+      "type": "ds.search",
+      "name": "Logon activity",
+      "options": {
+        "query": "index=soc_lab host=$machine|s$ source=\"WinEventLog:Security\" EventCode IN (4624,4625)\n| eval Account=coalesce(mvindex(Account_Name,-1),\"Unknown\"), IP=coalesce(Source_Network_Address,\"-\")\n| search Account=$account|s$\n| timechart bins=60 count(eval(EventCode=4624)) AS Success count(eval(EventCode=4625)) AS Failure"
+      }
+    },
+    "ds_top": {
+      "type": "ds.search",
+      "name": "Most failed logons",
+      "options": {
+        "query": "index=soc_lab host=$machine|s$ source=\"WinEventLog:Security\" EventCode IN (4624,4625)\n| eval Account=coalesce(mvindex(Account_Name,-1),\"Unknown\"), IP=coalesce(Source_Network_Address,\"-\")\n| search Account=$account|s$\n| where EventCode=4625\n| eval Account=if(like(Account,\"%@%\"),\"REDACTED\",Account)\n| stats count AS Failures by Account | sort 8 - Failures"
+      }
+    },
+    "ds_burst": {
+      "type": "ds.search",
+      "name": "Repeated failures",
+      "options": {
+        "query": "index=soc_lab host=$machine|s$ source=\"WinEventLog:Security\" EventCode IN (4624,4625)\n| eval Account=coalesce(mvindex(Account_Name,-1),\"Unknown\"), IP=coalesce(Source_Network_Address,\"-\")\n| search Account=$account|s$\n| where EventCode=4625 AND Account!=\"-\" AND Account!=\"Unknown\" AND IP!=\"-\"\n| sort 0 _time\n| streamstats time_window=5m count AS Failures by host Account IP\n| where Failures>=5\n| stats max(Failures) AS Peak latest(_time) AS Latest by host Account IP\n| eval Account=if(like(Account,\"%@%\"),\"REDACTED\",Account)\n| sort 50 - Latest | eval Latest=strftime(Latest,\"%F %T\") | table Latest host Account IP Peak"
+      }
+    },
+    "ds_details": {
+      "type": "ds.search",
+      "name": "Failed logon details",
+      "options": {
+        "query": "index=soc_lab host=$machine|s$ source=\"WinEventLog:Security\" EventCode IN (4624,4625)\n| eval Account=coalesce(mvindex(Account_Name,-1),\"Unknown\"), IP=coalesce(Source_Network_Address,\"-\")\n| search Account=$account|s$\n| where EventCode=4625\n| eval Account=if(like(Account,\"%@%\"),\"REDACTED\",Account)\n| sort 100 - _time | table _time host Account IP Logon_Type Failure_Reason"
+      }
+    },
+    "ds_groups": {
+      "type": "ds.search",
+      "name": "Privileged group additions",
+      "options": {
+        "query": "index=soc_lab host=$machine|s$ source=\"WinEventLog:Security\" EventCode IN (4728,4732,4756) Group_Name IN (\"Administrators\",\"Domain Admins\",\"Enterprise Admins\",\"Schema Admins\")\n| eval Actor=mvindex(Account_Name,0), Member=mvindex(Account_Name,1)\n| eval Member=if(isnull(Member) OR Member=\"-\",mvindex(Security_ID,1),Member)\n| eval Actor=if(like(Actor,\"%@%\"),\"REDACTED\",Actor), Member=if(like(Member,\"%@%\"),\"REDACTED\",Member)\n| sort 100 - _time | table _time host Actor Member Group_Name EventCode"
+      }
+    },
+    "ds_process": {
+      "type": "ds.search",
+      "name": "Shell and utility launches",
+      "options": {
+        "query": "index=soc_lab host=$machine|s$ source=\"WinEventLog:Security\" EventCode=4688 New_Process_Name IN (\"*\\\\powershell.exe\",\"*\\\\pwsh.exe\",\"*\\\\cmd.exe\",\"*\\\\wscript.exe\",\"*\\\\certutil.exe\")\n| eval Creator=mvindex(Account_Name,0), Arguments=if(len(trim(Process_Command_Line))>1,\"Recorded\",\"Missing\")\n| eval Creator=if(like(Creator,\"%@%\"),\"REDACTED\",Creator)\n| sort 100 - _time | table _time host Creator Creator_Process_Name New_Process_Name Arguments"
+      }
+    },
+    "ds_health": {
+      "type": "ds.search",
+      "name": "Log source activity",
+      "options": {
+        "query": "index=soc_lab host=$machine|s$ source=\"WinEventLog:*\"\n| stats count AS Events max(_time) AS EventTime max(_indextime) AS Arrival by host source\n| append [| makeresults | eval host=split(\"windows11client,WIN-2FA6B2O0J3R\",\",\") | mvexpand host | search host=$machine|s$\n| eval source=if(host=\"windows11client\",\"Application,System,Security\",\"Application,System,Security,Directory Service,DNS Server\") | makemv delim=\",\" source | mvexpand source | eval source=\"WinEventLog:\".source, Events=0 | fields host source Events]\n| stats sum(Events) AS Events max(EventTime) AS EventTime max(Arrival) AS Arrival by host source\n| eval Latest_event=coalesce(strftime(EventTime,\"%F %T\"),\"No events\"), Last_indexed=coalesce(strftime(Arrival,\"%F %T\"),\"-\")\n| table host source Events Latest_event Last_indexed | sort host source"
+      }
+    }
+  },
+  "defaults": {
+    "dataSources": {
+      "ds.search": {
+        "options": {
+          "queryParameters": {
+            "earliest": "$global_time.earliest$",
+            "latest": "$global_time.latest$"
+          },
+          "refresh": "5m",
+          "refreshType": "delay"
+        }
+      }
+    }
+  },
+  "layout": {
+    "globalInputs": [
+      "input_time",
+      "input_host",
+      "input_user"
+    ],
+    "layoutDefinitions": {
+      "layout_auth": {
+        "type": "absolute",
+        "options": {
+          "width": 1440,
+          "height": 1020,
+          "display": "auto-scale",
+          "backgroundColor": "#091423"
+        },
+        "structure": [
+          {
+            "type": "block",
+            "item": "viz_success",
+            "position": {
+              "x": 20,
+              "y": 20,
+              "w": 338,
+              "h": 154
+            }
+          },
+          {
+            "type": "block",
+            "item": "viz_failed",
+            "position": {
+              "x": 374,
+              "y": 20,
+              "w": 338,
+              "h": 154
+            }
+          },
+          {
+            "type": "block",
+            "item": "viz_accounts",
+            "position": {
+              "x": 728,
+              "y": 20,
+              "w": 338,
+              "h": 154
+            }
+          },
+          {
+            "type": "block",
+            "item": "viz_rdp",
+            "position": {
+              "x": 1082,
+              "y": 20,
+              "w": 338,
+              "h": 154
+            }
+          },
+          {
+            "type": "block",
+            "item": "viz_trend",
+            "position": {
+              "x": 20,
+              "y": 190,
+              "w": 870,
+              "h": 300
+            }
+          },
+          {
+            "type": "block",
+            "item": "viz_top",
+            "position": {
+              "x": 906,
+              "y": 190,
+              "w": 514,
+              "h": 300
+            }
+          },
+          {
+            "type": "block",
+            "item": "viz_burst",
+            "position": {
+              "x": 20,
+              "y": 506,
+              "w": 1400,
+              "h": 202
+            }
+          },
+          {
+            "type": "block",
+            "item": "viz_details",
+            "position": {
+              "x": 20,
+              "y": 724,
+              "w": 1400,
+              "h": 276
+            }
+          }
+        ]
+      },
+      "layout_review": {
+        "type": "absolute",
+        "options": {
+          "width": 1440,
+          "height": 1010,
+          "display": "auto-scale",
+          "backgroundColor": "#091423"
+        },
+        "structure": [
+          {
+            "type": "block",
+            "item": "viz_groups",
+            "position": {
+              "x": 20,
+              "y": 20,
+              "w": 1400,
+              "h": 250
+            }
+          },
+          {
+            "type": "block",
+            "item": "viz_process",
+            "position": {
+              "x": 20,
+              "y": 286,
+              "w": 1400,
+              "h": 300
+            }
+          },
+          {
+            "type": "block",
+            "item": "viz_health",
+            "position": {
+              "x": 20,
+              "y": 602,
+              "w": 1400,
+              "h": 388
+            }
+          }
+        ]
+      }
+    },
+    "tabs": {
+      "items": [
+        {
+          "layoutId": "layout_auth",
+          "label": "01   Authentication"
+        },
+        {
+          "layoutId": "layout_review",
+          "label": "02   Host investigation"
+        }
+      ]
+    }
+  }
+}
